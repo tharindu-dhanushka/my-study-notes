@@ -19,3 +19,15 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# Local environment and private lecture material
+.env.*
+!.env.example
+private/
+private-lectures/
+lecture-pdfs/
+**/private-pdfs/
+*.pdf
+
+# Local npm cache
+.npm-cache/

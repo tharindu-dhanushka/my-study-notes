@@ -6,12 +6,17 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
+    "verify": "node scripts/verify-build.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/starlight": "^0.43.1",
     "astro": "^7.3.6",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "sharp": "^0.35.3"
   }
 }

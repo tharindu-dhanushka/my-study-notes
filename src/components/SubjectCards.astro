@@ -1,0 +1,12 @@
+---
+import { subjects } from '../data/subjects';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<div class="subject-grid">
+  {subjects.map(({slug, title, categories}) => (
+    <a class="subject-card" href={base + '/short-notes/' + slug + '/'}>
+      <span class="subject-title">{title}</span>
+      <span class="subject-categories">{categories.join(' · ')}</span>
+    </a>
+  ))}
+</div>
