@@ -6,13 +6,13 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { subjects } from './src/data/subjects.ts';
 
-// Set SITE_URL=https://YOUR-USERNAME.github.io before deployment.
-const site = process.env.SITE_URL;
+// Override only when intentionally targeting a different hosting origin.
+const site = process.env.SITE_URL || 'https://tharindu-dhanushka.github.io';
 if (site && new URL(site).pathname !== '/') {
   throw new Error('SITE_URL must contain only the origin; base is configured separately.');
 }
 export default defineConfig({
-  ...(site ? { site } : {}),
+  site,
   base: '/my-study-notes',
   trailingSlash: 'always',
   output: 'static',

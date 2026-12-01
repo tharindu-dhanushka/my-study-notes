@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install, build, verify, and upload site
+        uses: withastro/action@v6
+        with:
+          node-version: '24'
+          # The action detects npm from package-lock.json. Its initial install
+          # is followed by npm ci so the build uses the exact committed lockfile.
+          build-cmd: git diff --exit-code -- package-lock.json && npm ci && npm run build && npm run verify && npm run test:lessons
+        env:
+          SITE_URL: https://tharindu-dhanushka.github.io
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

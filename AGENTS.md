@@ -4,7 +4,7 @@
 
 A static university examination preparation and short-note revision website using Astro, Starlight, Markdown/MDX, CSS, and npm. Use Starlight built-ins for search, themes, responsive navigation, table of contents, callouts, syntax highlighting, and code copy. No React or other frontend framework, backend, database, authentication, admin UI, editor, bookmarks, or progress tracking.
 
-The repository is `my-study-notes`; GitHub Pages uses `/my-study-notes/`. Keep links/assets compatible with that prefix. Do not assume a GitHub username; configure the final origin with `SITE_URL` in `astro.config.mjs` before deployment. Do not deploy, commit, or push unless explicitly requested.
+The repository is `tharindu-dhanushka/my-study-notes`; production branch is `main` and the website URL is https://tharindu-dhanushka.github.io/my-study-notes/. Keep links/assets compatible with `/my-study-notes/`. `astro.config.mjs` defaults `site` to `https://tharindu-dhanushka.github.io` and `base` to `/my-study-notes`; preserve its integrations and settings. `SITE_URL` is an optional origin-only override. Do not deploy, commit, or push unless explicitly requested.
 
 ## Subject structure
 
@@ -63,6 +63,18 @@ Via npm, use `npm run dev -- --background` and `npm run astro -- dev status`, `l
 ## Future batch guidelines
 
 Batch 1 established the architecture; Batch 2 adds collection-driven listings for supplied lessons. Do not invent lecture notes, past papers, or answers. Future batches should add user-supplied content to existing categories, preserve subject identifiers, reuse templates, and verify math, links, assets, and ordering. Category coming-soon wording is conditional and disappears automatically when visible lessons exist. Do not proceed to another batch without the user's request.
+
+## GitHub Pages deployment (Batch 3)
+
+Follow the [official Astro GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/) when maintaining `.github/workflows/deploy.yml`. It uses `actions/checkout@v7`, `withastro/action@v6`, Node 24, and `actions/deploy-pages@v5`. Keep `package-lock.json` tracked. The action detects npm and installs dependencies; the custom build command enforces the lockfile with `npm ci`, then runs `npm run build`, `npm run verify`, and `npm run test:lessons` before the action uploads `dist/` as the Pages artifact. No extra adapter or dependencies are required.
+
+Pushes to `main` automatically build and deploy. Manual execution is available in Actions; deployment is restricted to `main`. Preserve `contents: read`, deploy-job `pages: write` and `id-token: write`, the `github-pages` environment, and deployment concurrency with `cancel-in-progress: false`. Do not add a second repository-name directory around the artifact.
+
+Manual repository setup: select **Settings → Pages → Source → GitHub Actions**, enable the required actions under **Settings → Actions → General**, and allow `main` in any `github-pages` environment deployment rules. Enable HTTPS when available; this URL needs no custom domain or deployment secrets. See README for detailed setup.
+
+For future lessons, copy an unpublished template into the existing subject/category folder, add supplied content with valid title/description and a unique numeric `sidebar.order`, and use relative paths to publishable assets. Run build, verify, and lesson tests, then preview. Listings, counts, sidebar, pagination, and production search update on rebuild. A user-authorized push to `main` publishes the changes automatically; agents must still not commit or push without an explicit request.
+
+Troubleshooting: check the failing Actions step first. Reproduce dependency/build problems with Node 24 and `npm ci`; commit intentional lockfile updates. For deployment failures, check Pages source, action policies, token permissions, environment branch rules, and pending reviewers. For 404s or missing assets, check the production URL's base prefix and artifact layout, then run the production verifier. For stale search, rebuild and verify `pagefind/` is deployed. For queued runs, check concurrency and approvals. Do not put private material in publishable source directories; ignore rules alone cannot prevent publication. Record browser checks that could not be performed.
 
 ## Documentation
 

@@ -2,11 +2,13 @@
 
 A minimal university examination preparation and short-note revision website built with Astro, Starlight, Markdown/MDX, and CSS. It produces static HTML for GitHub Pages, without a backend, database, authentication, or frontend framework.
 
-Batch 1 establishes the website and subject architecture. Batch 2 adds automatic lesson listings and category counts from the content collection. Empty categories retain a coming-soon message; populated categories display their lessons automatically. Past Papers & Answers remains a separate section marked coming soon.
+Batch 1 establishes the website and subject architecture. Batch 2 adds automatic lesson listings and category counts from the content collection. Batch 3 prepares GitHub Pages deployment. Empty categories retain a coming-soon message; populated categories display their lessons automatically. Past Papers & Answers remains a separate section marked coming soon.
+
+Production website: [My Study Notes](https://tharindu-dhanushka.github.io/my-study-notes/).
 
 ## Installation and commands
 
-Use Node.js 22.23.4 or later, and npm. Run from the project root:
+Use Node.js 24 LTS and npm, matching CI (Astro requires Node.js 22.23.4 or later). Run from the project root:
 
 ```sh
 npm ci
@@ -33,6 +35,7 @@ my-study-notes/
 |-- AGENTS.md
 |-- README.md
 |-- astro.config.mjs
+|-- .github/workflows/deploy.yml
 |-- package.json
 |-- package-lock.json
 |-- tsconfig.json
@@ -75,7 +78,8 @@ my-study-notes/
 1. Copy the appropriate file from `templates/` into an existing category, for example `src/content/docs/short-notes/it-3113-kbs/theory/01-topic-name.md`.
 2. Set a descriptive `title`, short `description`, and numeric `sidebar.order`. Use unique order values `1`, `2`, `3`, etc. for the teaching sequence. Category overviews use `0`.
 3. Replace template prompts with supplied content. Begin body headings at `##`; Starlight supplies the page's `h1`.
-4. Build and verify. The lesson automatically joins the category lesson list, subject category count, sidebar, search index, table of contents, and category-specific Previous/Next sequence. No overview or sidebar configuration change is required.
+4. Run `npm run build`, `npm run verify`, and `npm run test:lessons`, then check the production preview. The lesson automatically joins the category lesson list, subject category count, sidebar, search index, table of contents, and category-specific Previous/Next sequence. No overview or sidebar configuration change is required.
+5. When ready, commit the supplied lesson and publishable assets and push to `main` yourself. The deployment workflow rebuilds and publishes the updated site automatically.
 
 Subject/category overviews are thin MDX wrappers around `SubjectOverview.astro` and `CategoryOverview.astro`. Both read the `docs` content collection and share `categoryLessons()` in `src/utils/lessons.ts`; `LessonList.astro` renders compact, numbered, fully clickable rows with the frontmatter title and optional description. Lesson numbers indicate position in the sorted list.
 
@@ -99,24 +103,36 @@ Astro resolves and bundles these images. Static files in `public/` are copied as
 
 The temporary formatting page is at `/my-study-notes/formatting-demo/`. It sits outside subject lessons and is excluded from search and the subject sidebar. It can be removed after formatting validation; update the verification script if removing it.
 
-## Prepare for GitHub Pages
+## GitHub Pages deployment
 
-The repository base is `/my-study-notes/` in `astro.config.mjs`. The GitHub username is intentionally unspecified. Before deployment, set `SITE_URL` to your GitHub Pages origin, for example `https://YOUR-USERNAME.github.io`, without the repository path. The config combines the origin with the separate `base`.
+Repository: `tharindu-dhanushka/my-study-notes`. Production branch: `main`.
+Production URL: https://tharindu-dhanushka.github.io/my-study-notes/
 
-PowerShell example:
+`astro.config.mjs` defaults `site` to `https://tharindu-dhanushka.github.io`, with `base: '/my-study-notes'`, static output, and trailing slashes. Existing Starlight and math settings are preserved. `SITE_URL` remains an optional origin-only override for intentional alternate hosting; normal local builds need no environment file or variable. The workflow explicitly uses the production origin.
 
-```powershell
-$env:SITE_URL = 'https://YOUR-USERNAME.github.io'
-npm.cmd run build
-npm.cmd run verify
-npm.cmd run preview
-```
+One-time GitHub setup:
 
-Alternatively, set the final `site` value directly in `astro.config.mjs`. Set the origin before building in a future CI workflow. Without it, local builds intentionally omit the sitemap and cannot generate final canonical URLs.
+1. In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. No publishing branch or `gh-pages` branch is needed.
+2. In **Settings → Actions → General**, ensure Actions is enabled and repository/organization policy allows `actions/checkout`, `actions/deploy-pages`, `withastro/action`, and the official Astro action's nested actions. The workflow declares its required token permissions; no personal access token or deployment secret is needed.
+3. If the `github-pages` environment has deployment branch rules, allow `main`. Configure any required reviewers intentionally; they will pause deployments pending approval. Leave the custom domain empty for this URL and enable **Enforce HTTPS** when available.
+4. Review and commit these changes yourself, then push to `main`. Watch **Actions → Deploy to GitHub Pages** for the build and deployment results. Alternatively, choose **Run workflow** with branch `main` after the workflow exists on the default branch.
 
-When deployment is authorized later, configure GitHub Pages to publish the contents of `dist/` using an Astro-compatible GitHub Actions workflow. Include `_astro/` and `pagefind/`. Do not nest `dist/` inside another `my-study-notes/` directory: GitHub Pages supplies the repository URL prefix. No deployment workflow or publication is performed in Batch 1.
+`.github/workflows/deploy.yml` runs on pushes to `main` and manual dispatch. It uses `actions/checkout@v7`, `withastro/action@v6` with Node 24, and `actions/deploy-pages@v5`, following the [official Astro GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/). The Astro action detects npm from the committed `package-lock.json`, installs dependencies, builds, and uploads the Pages artifact. Its custom build command first runs `npm ci` to enforce the exact lockfile, then runs the build, production verifier, and lesson tests before upload. This intentionally replaces the action's initial install before building.
+
+The build also rejects any lockfile changes made by the initial install. The deployment job requires a successful build and `main`, uses the `github-pages` environment, and receives `pages: write` and `id-token: write`. Build checkout has `contents: read`. The `github-pages` concurrency group serializes runs without canceling an active deployment. Manual runs from other branches can validate a build but cannot deploy.
+
+The artifact contains the contents of `dist/`, including `_astro/`, local KaTeX fonts, and `pagefind/`. Do not nest it inside another `my-study-notes/` folder: GitHub Pages supplies the repository URL prefix. Do not commit build output. Preparing this workflow does not deploy the website; publication begins only when you push or manually run it.
 
 Git ignores `node_modules/`, `dist/`, `.astro/`, local environment files, PDFs, and designated private lecture folders. Keep private material out of `src/content/docs`, `src/assets`, and `public` too: Git ignores do not prevent Astro from publishing files copied into a public source directory.
+
+### Deployment troubleshooting
+
+- **Dependency/build failure:** inspect the failing Actions step. Use Node 24, run `npm ci`, and repeat the build and both checks locally. Commit `package-lock.json` with intentional dependency changes; do not delete it to bypass a mismatch.
+- **Deployment permission or environment failure:** confirm Pages uses GitHub Actions, the relevant actions are permitted, and `github-pages` allows `main`. Approve the run if your environment requires reviewers. Preserve the workflow's Pages/OIDC permissions.
+- **404 or missing styles/images:** use the full production URL including `/my-study-notes/`. Keep `site` as the origin and `base` as the repository path. Check that local `SITE_URL` has no stale override. Confirm internal/public asset links include the base, run `npm run verify`, and ensure the artifact root contains `index.html`, `_astro/`, and `pagefind/`.
+- **Search missing or stale:** build and preview production output; development does not generate the index. Confirm the latest deployment succeeded and includes `pagefind/`, then refresh the browser cache.
+- **New lesson missing:** check its existing subject/category folder, valid frontmatter, unique numeric order, and draft/hidden settings; run the checks and push the source to `main`. A new deployment is required.
+- **Run queued or website unchanged:** inspect Actions concurrency, environment approvals, and the latest deployment commit. Wait for the current run to finish; use a manual run on `main` to retry after fixing the cause.
 
 ## Manual testing
 
@@ -130,5 +146,7 @@ After building and verifying, start preview and open `/my-study-notes/`:
 6. After adding lessons, confirm numeric ordering and category-specific Previous/Next. The category overview has no previous lesson; the last lesson has no next lesson.
 
 Automated HTML checks do not establish visual/browser behavior; record those checks separately.
+
+Batch 3 validation (2026-12-01): a clean lockfile install, production build, `npm run verify`, and all three lesson tests passed. Verification covered 54 HTML pages, 4,470 internal link/asset references, seven subjects, ten categories, lesson listings/counts, pagination boundaries, rendered math/images, theme/menu markup, production Pagefind searches, canonical/sitemap URLs, CSS fonts/images, and private-file exclusion from the output. Workflow YAML parsing and Git exclusion checks passed; no package or lockfile changes were needed. Local checks used Node 26.13.0/npm 11.21.0; CI is configured for Node 24. The build emits a non-fatal missing `docs → 404` content-entry warning while successfully generating Starlight's `404.html`. Visual layout and interactive theme/menu/search/clipboard checks were not repeated in this batch; the existing manual test results were supplied by the user. GitHub-hosted execution and the live deployment remain untested until the workflow is pushed and run. No deployment, commit, or push was performed.
 
 Reference: [Astro documentation](https://docs.astro.build) and [Starlight documentation](https://starlight.astro.build).

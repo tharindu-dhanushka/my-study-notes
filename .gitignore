@@ -28,6 +28,14 @@ private-lectures/
 lecture-pdfs/
 **/private-pdfs/
 *.pdf
+*.PDF
 
 # Local npm cache
 .npm-cache/
+
+# Other local caches and test reports
+.cache/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo

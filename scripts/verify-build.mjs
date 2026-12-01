@@ -6,12 +6,16 @@ import { pathToFileURL } from 'node:url';
 const root = resolve('dist');
 const base = '/my-study-notes/';
 const origin = 'http://verify.local';
+const site = process.env.SITE_URL || 'https://tharindu-dhanushka.github.io';
 const read = (path) => readFileSync(path, 'utf8');
 assert(existsSync(join(root, 'index.html')), 'Run npm run build first.');
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
   entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
 );
-const pages = walk(root).filter((path) => path.endsWith('.html'));
+const files = walk(root);
+assert(!files.some((file) => /(?:^|[/\\])(?:\.env(?:\.[^/\\]*)?|node_modules|private|private-lectures|lecture-pdfs|private-pdfs)(?:[/\\]|$)|\.pdf$/i.test(file.slice(root.length + 1))),
+  'Private material or dependencies found in production output');
+const pages = files.filter((path) => path.endsWith('.html'));
 const unescape = (value) => value.replaceAll('&amp;', '&').replaceAll('&#x26;', '&').replaceAll('&#x27;', "'").replaceAll('&quot;', '"');
 const routeFile = (pathname) => {
   assert(pathname.startsWith(base), `URL is missing repository base: ${pathname}`);
@@ -28,6 +32,11 @@ for (const file of pages) {
   const relative = file.slice(root.length + 1).replaceAll('\\', '/');
   const url = new URL(base + relative.replace(/index\.html$/, ''), origin);
   const html = read(file);
+  if (!file.endsWith('404.html')) {
+    const canonical = html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1];
+    assert.equal(canonical, new URL(url.pathname, site).href,
+      `Incorrect production canonical URL in ${relative}`);
+  }
   for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const target = new URL(unescape(match[1]), url);
     if (target.origin !== origin) continue;
@@ -53,6 +62,25 @@ for (const file of pages) {
     assert.match(header, /<option\b[^>]*value="auto"[^>]*>System<\/option>/,
       `System theme label missing in ${relative}`);
   }
+}
+
+// KaTeX and theme CSS must resolve their fonts/images within the deployed base.
+for (const file of files.filter((path) => path.endsWith('.css'))) {
+  const relative = file.slice(root.length + 1).replaceAll('\\', '/');
+  const url = new URL(base + relative, origin);
+  for (const match of read(file).matchAll(/url\(\s*["']?([^\s"')]+)["']?\s*\)/g)) {
+    const target = new URL(match[1], url);
+    if (target.origin !== origin) continue;
+    assert(existsSync(routeFile(target.pathname)), `Broken CSS asset in ${relative}: ${match[1]}`);
+  }
+}
+const sitemapIndex = read(join(root, 'sitemap-index.xml'));
+assert(sitemapIndex.includes(`${site.replace(/\/$/, '')}${base}sitemap-0.xml`), 'Incorrect sitemap origin/base');
+const sitemap = read(join(root, 'sitemap-0.xml'));
+for (const [, location] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const target = new URL(unescape(location));
+  assert.equal(target.origin, new URL(site).origin, 'Incorrect sitemap origin');
+  assert(existsSync(routeFile(target.pathname)), `Broken sitemap page: ${location}`);
 }
 
 const subjects = [
@@ -130,3 +158,4 @@ try {
 
 console.log(`Passed: ${pages.length} HTML pages, ${references} internal link/asset references, 7 ordered subjects, 10 categories, formatting, theme/menu markup, pagination boundaries, and production Pagefind searches.`);
 console.log('Visual layout, theme switching, menu/search UI interactions, and clipboard behavior require browser testing.');
+console.log('Passed: production canonical URLs, sitemap URLs, CSS font/image assets, and private-file exclusion.');
