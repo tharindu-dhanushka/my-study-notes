@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { docsHref } from '../utils/lessons';
+
+interface Props { lessons: CollectionEntry<'docs'>[] }
+const { lessons } = Astro.props;
+---
+<div class="lesson-listing" data-lesson-count={lessons.length}>
+  <p class="lesson-count">{lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} available</p>
+  {lessons.length > 0 ? (
+    <ol class="study-list" aria-label="Available lessons">
+      {lessons.map((lesson, index) => (
+        <li>
+          <a class="study-row" href={docsHref(lesson.id, import.meta.env.BASE_URL)}>
+            <span class="lesson-number"><span class="sr-only">Lesson </span>{index + 1}</span>
+            <span class="study-row-content">
+              <span class="study-row-title">{lesson.data.title}</span>
+              {lesson.data.description && <span class="study-row-description">{lesson.data.description}</span>}
+            </span>
+            <span class="study-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p class="empty-lessons">Coming soon. No lessons are available in this category yet.</p>
+  )}
+</div>

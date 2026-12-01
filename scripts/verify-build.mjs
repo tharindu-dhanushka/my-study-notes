@@ -76,6 +76,18 @@ for (const [slug, title, categories] of subjects) {
     const url = `${base}short-notes/${slug}/${category}/`;
     assert(subject.includes(`href="${url}"`), `Missing category link ${url}`);
     const categoryPage = pageHtml(`short-notes/${slug}/${category}/`);
+    const count = Number(categoryPage.match(/class="lesson-listing" data-lesson-count="(\d+)"/)?.[1]);
+    assert(Number.isInteger(count), `Missing dynamic lesson count for ${slug}/${category}`);
+    const rows = [...categoryPage.matchAll(/<a class="study-row" href="([^"]+)"/g)];
+    assert.equal(rows.length, count, `Lesson count and list disagree for ${slug}/${category}`);
+    assert.equal(categoryPage.includes('class="empty-lessons"'), count === 0,
+      `Empty placeholder is incorrect for ${slug}/${category}`);
+    for (const row of rows) {
+      assert(row[1].startsWith(url) && row[1] !== url, 'Lesson row must link into its category');
+    }
+    assert(subject.includes(`data-category="${category}" data-lesson-count="${count}"`),
+      `Subject and category counts disagree for ${slug}/${category}`);
+    assert(categoryPage.includes(`href="${base}short-notes/${slug}/"`), 'Missing return to subject');
     assert(categoryPage.includes('aria-current="page"'), 'Missing active navigation indication');
     assert(categoryPage.includes('popovertarget="starlight__sidebar"'), 'Missing mobile navigation control');
   }

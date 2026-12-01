@@ -56,6 +56,21 @@ header.header starlight-theme-select select:focus-visible {
 .subject-card:hover { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); }
 .subject-title { font-weight: 650; font-size: 1.1rem; }
 .subject-categories { color: var(--sl-color-gray-2); font-size: .9rem; }
+.sl-markdown-content .study-list { list-style: none; padding: 0; margin-block: 1rem 1.5rem; }
+.sl-markdown-content .study-list li { margin: 0; border-bottom: 1px solid var(--sl-color-gray-5); }
+.study-list li:first-child { border-top: 1px solid var(--sl-color-gray-5); }
+.sl-markdown-content .study-row {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem .5rem;
+  color: var(--sl-color-white); text-decoration: none; border-radius: .25rem;
+}
+.study-row:hover { background: var(--sl-color-accent-low); }
+.study-row:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 2px; }
+.study-row-content { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .2rem; }
+.study-row-title { font-weight: 600; line-height: 1.5; }
+.study-row-description, .lesson-count, .empty-lessons { color: var(--sl-color-gray-2); }
+.study-row-description { font-size: .95rem; line-height: 1.6; }
+.lesson-number { min-width: 2ch; font-variant-numeric: tabular-nums; color: var(--sl-color-gray-2); }
+.study-chevron { flex-shrink: 0; color: var(--sl-color-text-accent); font-size: 1.5rem; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 4px; }
 .hero { padding-block: 2.5rem; }
 .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); }

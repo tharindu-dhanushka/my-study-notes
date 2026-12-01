@@ -22,8 +22,8 @@ Preserve these exact codes, abbreviations, category names, and order. Do not inf
 
 - `src/content/docs/index.mdx`: homepage.
 - `src/content/docs/short-notes/index.md`: subject directory.
-- `src/content/docs/short-notes/<subject-slug>/index.md`: subject overview.
-- `src/content/docs/short-notes/<subject-slug>/<category>/index.md`: category overview, sidebar order 0.
+- `src/content/docs/short-notes/<subject-slug>/index.mdx`: subject overview.
+- `src/content/docs/short-notes/<subject-slug>/<category>/index.mdx`: category overview, sidebar order 0.
 - Add supplied lessons as descriptive `.md` or `.mdx` files inside the category.
 - `src/content/docs/past-papers/index.md`: independent coming-soon section.
 - `src/content/docs/formatting-demo.md`: temporary formatting fixture, outside lessons and excluded from search.
@@ -31,6 +31,8 @@ Preserve these exact codes, abbreviations, category names, and order. Do not inf
 - `src/data/subjects.ts`: single ordered registry for homepage cards and sidebar configuration.
 - `src/styles/custom.css`: shared reading and responsive styles.
 - `src/route-data.ts`: active group expansion and pagination boundaries.
+- `src/components/SubjectOverview.astro`, `CategoryOverview.astro`, and `LessonList.astro`: collection-driven overview counts and lesson rows.
+- `src/utils/lessons.ts`: shared filtering, numeric sidebar ordering with natural filename fallback, and base-aware links. Exclude draft/hidden content and index pages from listings/counts.
 
 ## Markdown formatting conventions
 
@@ -46,6 +48,8 @@ Inspect the implementation and Git status before editing. Resume interrupted bat
 
 Run `npm run build` and `npm run verify` after relevant changes and fix failures. Search is indexed in production builds. Record visual/browser checks that could not be performed. Keep dependencies, build output, environment files, caches, and private lecture/PDF material out of Git and published source directories.
 
+For listing/discovery changes also run `npm run test:lessons`. Keep overview MDX wrappers thin; never hardcode individual lesson titles, URLs, or counts. Adding supplied Markdown/MDX files must update listings, counts, and empty states automatically. Preserve academic notes verbatim unless the user requests content changes.
+
 When starting the dev server, use background mode:
 
 ```
@@ -58,7 +62,7 @@ Via npm, use `npm run dev -- --background` and `npm run astro -- dev status`, `l
 
 ## Future batch guidelines
 
-Batch 1 contains architecture and placeholders only. Do not invent lecture notes, past papers, or answers. Future batches should add user-supplied content to existing categories, preserve subject identifiers, reuse templates, and verify math, links, assets, and ordering. Remove a category's coming-soon wording when actual content is supplied. Do not proceed to another batch without the user's request.
+Batch 1 established the architecture; Batch 2 adds collection-driven listings for supplied lessons. Do not invent lecture notes, past papers, or answers. Future batches should add user-supplied content to existing categories, preserve subject identifiers, reuse templates, and verify math, links, assets, and ordering. Category coming-soon wording is conditional and disappears automatically when visible lessons exist. Do not proceed to another batch without the user's request.
 
 ## Documentation
 

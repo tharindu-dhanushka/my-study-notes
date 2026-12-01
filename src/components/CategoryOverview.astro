@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import { subjects } from '../data/subjects';
+import { categoryLessons, contentPath, docsHref } from '../utils/lessons';
+import LessonList from './LessonList.astro';
+
+const [, subjectSlug, categorySlug] = contentPath(Astro.locals.starlightRoute.entry).split('/');
+const subject = subjects.find((item) => item.slug === subjectSlug);
+if (!subject || !subject.categories.some((category) => category.toLowerCase() === categorySlug)) {
+  throw new Error('CategoryOverview must be used in a registered subject category overview.');
+}
+const lessons = categoryLessons(await getCollection('docs'), subject.slug, categorySlug);
+---
+<LessonList lessons={lessons} />
+<p><a href={docsHref(`short-notes/${subject.slug}`, import.meta.env.BASE_URL)}>Back to {subject.title}</a></p>

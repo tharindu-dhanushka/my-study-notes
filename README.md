@@ -2,7 +2,7 @@
 
 A minimal university examination preparation and short-note revision website built with Astro, Starlight, Markdown/MDX, and CSS. It produces static HTML for GitHub Pages, without a backend, database, authentication, or frontend framework.
 
-Batch 1 establishes the website and subject architecture. Subject pages contain placeholders only. Past Papers & Answers is a separate section marked coming soon.
+Batch 1 establishes the website and subject architecture. Batch 2 adds automatic lesson listings and category counts from the content collection. Empty categories retain a coming-soon message; populated categories display their lessons automatically. Past Papers & Answers remains a separate section marked coming soon.
 
 ## Installation and commands
 
@@ -16,6 +16,7 @@ npm run astro -- dev logs
 npm run astro -- dev stop
 npm run build
 npm run verify
+npm run test:lessons
 npm run preview
 ```
 
@@ -37,9 +38,14 @@ my-study-notes/
 |-- tsconfig.json
 |-- public/favicon.svg
 |-- scripts/verify-build.mjs
+|-- scripts/lessons.test.mjs
 |-- src/
 |   |-- assets/formatting-flow.svg
 |   |-- components/SubjectCards.astro
+|   |-- components/SubjectOverview.astro
+|   |-- components/CategoryOverview.astro
+|   |-- components/LessonList.astro
+|   |-- utils/lessons.ts
 |   |-- data/subjects.ts
 |   |-- styles/custom.css
 |   |-- content.config.ts
@@ -49,13 +55,13 @@ my-study-notes/
 |       |-- formatting-demo.md
 |       |-- short-notes/
 |       |   |-- index.md
-|       |   |-- it-3113-kbs/    # index.md, theory/index.md, practical/index.md
-|       |   |-- it-3122-cs/    # index.md, lessons/index.md
-|       |   |-- it-1233-mcc/   # index.md, theory/index.md, practical/index.md
-|       |   |-- it-3143-dip/   # index.md, theory/index.md, practical/index.md
-|       |   |-- it-3152-sqa/   # index.md, lessons/index.md
-|       |   |-- it-2133-awp/   # index.md, practical/index.md
-|       |   `-- it-2153-cg/   # index.md, theory/index.md
+|       |   |-- it-3113-kbs/    # index.mdx, theory/index.mdx, practical/index.mdx
+|       |   |-- it-3122-cs/    # index.mdx, lessons/index.mdx
+|       |   |-- it-1233-mcc/   # index.mdx, theory/index.mdx, practical/index.mdx
+|       |   |-- it-3143-dip/   # index.mdx, theory/index.mdx, practical/index.mdx
+|       |   |-- it-3152-sqa/   # index.mdx, lessons/index.mdx
+|       |   |-- it-2133-awp/   # index.mdx, practical/index.mdx
+|       |   `-- it-2153-cg/   # index.mdx, theory/index.mdx
 |       `-- past-papers/index.md
 `-- templates/
     |-- theory-note.md
@@ -69,7 +75,13 @@ my-study-notes/
 1. Copy the appropriate file from `templates/` into an existing category, for example `src/content/docs/short-notes/it-3113-kbs/theory/01-topic-name.md`.
 2. Set a descriptive `title`, short `description`, and numeric `sidebar.order`. Use unique order values `1`, `2`, `3`, etc. for the teaching sequence. Category overviews use `0`.
 3. Replace template prompts with supplied content. Begin body headings at `##`; Starlight supplies the page's `h1`.
-4. Build and verify. The lesson automatically joins the sidebar, search index, table of contents, and category-specific Previous/Next sequence. No sidebar configuration change is required.
+4. Build and verify. The lesson automatically joins the category lesson list, subject category count, sidebar, search index, table of contents, and category-specific Previous/Next sequence. No overview or sidebar configuration change is required.
+
+Subject/category overviews are thin MDX wrappers around `SubjectOverview.astro` and `CategoryOverview.astro`. Both read the `docs` content collection and share `categoryLessons()` in `src/utils/lessons.ts`; `LessonList.astro` renders compact, numbered, fully clickable rows with the frontmatter title and optional description. Lesson numbers indicate position in the sorted list.
+
+Listings sort by numeric `sidebar.order` first, then naturally by filename/path (for example `02-topic` before `10-topic`) for ties and unordered files. Unordered lessons follow explicitly ordered lessons. Category/subject index pages, `draft: true`, `sidebar.hidden: true`, and files/folders beginning with `_` or `.` are excluded. Hidden and draft lessons do not contribute to counts. Membership follows the source folder; links use the collection ID so custom frontmatter slugs work too.
+
+The placeholder disappears automatically when a category gains its first visible lesson. This is a static website: publishing new files later still requires a fresh production build. `npm run test:lessons` checks ordering, filtering, nested lessons, and URL handling; `npm run verify` also checks generated category rows, empty states, subject counts, and links.
 
 Use Markdown lists, tables, language-labelled code fences, and Starlight `:::note`, `:::tip`, and `:::caution` blocks. Use `$a^2$` for inline math and `$$` on separate lines for display math. Remark parses the notation and KaTeX renders it at build time; styles and fonts are bundled locally. MDX also supports these features and can import Astro/Starlight components when needed.
 

@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import { subjects } from '../data/subjects';
+import { categoryLessons, contentPath, docsHref } from '../utils/lessons';
+
+const [, subjectSlug] = contentPath(Astro.locals.starlightRoute.entry).split('/');
+const subject = subjects.find((item) => item.slug === subjectSlug);
+if (!subject) throw new Error('SubjectOverview must be used in a registered subject overview.');
+const entries = await getCollection('docs');
+const categories = subject.categories.map((title) => ({
+  title,
+  slug: title.toLowerCase(),
+  count: categoryLessons(entries, subject.slug, title.toLowerCase()).length,
+}));
+---
+<p>Choose a category to browse its available lessons.</p>
+<ul class="study-list category-list" aria-label="Subject categories">
+  {categories.map(({title, slug, count}) => (
+    <li>
+      <a class="study-row" data-category={slug} data-lesson-count={count}
+        href={docsHref(`short-notes/${subject.slug}/${slug}`, import.meta.env.BASE_URL)}>
+        <span class="study-row-content">
+          <span class="study-row-title">{title}</span>
+          <span class="study-row-description">{count} {count === 1 ? 'lesson' : 'lessons'} available</span>
+        </span>
+        <span class="study-chevron" aria-hidden="true">›</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<p><a href={docsHref('short-notes', import.meta.env.BASE_URL)}>All subjects</a></p>
